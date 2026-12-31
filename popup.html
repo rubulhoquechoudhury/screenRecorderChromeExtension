@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REC Offline Screen Recorder</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="popup-body">
+  <header class="app-header">
+    <div class="brand">
+      <img class="brand-logo" src="icons/icon128.png" alt="REC logo" />
+      <div class="brand-text">
+        <h1>REC Screen Recorder</h1>
+        <p>Local Chrome Browser Cache</p>
+      </div>
+    </div>
+    <span class="offline-pill">Offline</span>
+  </header>
+
+  <main class="popup-content">
+    <div id="errorBanner" class="banner banner-error hidden">
+      <span id="errorText"></span>
+      <button type="button" id="errorClose" class="banner-close" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <div id="savedBanner" class="banner banner-success hidden">
+      <div style="flex:1;min-width:0;">
+        <div id="savedBannerText"><strong>Recording saved offline!</strong></div>
+        <div class="banner-actions">
+          <button type="button" id="btnQuickDownloadLast" class="btn btn-success btn-xs">Download Video</button>
+          <button type="button" id="btnOpenLastInLibrary" class="btn btn-secondary btn-xs">Open Library</button>
+        </div>
+      </div>
+      <button type="button" id="savedBannerClose" class="banner-close" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <div id="recoverBanner" class="banner banner-warn hidden">
+      <div style="flex:1;min-width:0;">
+        <div id="recoverBannerText"></div>
+        <div class="banner-actions">
+          <button type="button" id="btnRecoverAll" class="btn btn-secondary btn-xs">Recover</button>
+          <button type="button" id="btnDiscardOrphans" class="btn btn-danger btn-xs">Discard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ready hero card -->
+    <section id="idleCard" class="card popup-hero">
+      <img class="popup-hero-logo" src="icons/icon128.png" alt="REC logo" />
+      <h2>Ready to Record</h2>
+      <p>Click "Choose Screen &amp; Record" below to pick your entire screen, an app window, or any Chrome tab.</p>
+    </section>
+
+    <!-- Active recording controls -->
+    <section id="activeCard" class="card active-rec-card hidden">
+      <div class="active-rec-top">
+        <span id="statusBadge" class="status-badge recording">
+          <span id="statusDot" class="rec-dot pulse"></span>
+          <span id="statusLabel">Recording</span>
+        </span>
+        <span id="activeTimer" class="timer">00:00</span>
+      </div>
+      <p id="activeTitle" class="active-rec-title"></p>
+      <div class="active-controls">
+        <button type="button" id="btnPauseResume" class="btn btn-secondary btn-sm">Pause</button>
+        <button type="button" id="btnStop" class="btn btn-primary btn-sm">Stop &amp; Save</button>
+      </div>
+    </section>
+
+    <!-- Settings & actions -->
+    <section class="card popup-settings-card">
+      <div class="settings-list">
+        <div class="setting-row">
+          <div class="setting-label">
+            <span>System / Tab Audio</span>
+            <small>Check "Share audio" in the Chrome picker</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optTabAudio" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label">
+            <span>Microphone Audio</span>
+            <small>Record your voice alongside screen audio</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optMic" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label">
+            <span>Video Quality</span>
+            <small>Resolution &amp; frame rate</small>
+          </div>
+          <select id="optQuality" class="input-select">
+            <option value="720p">720p • 30 fps</option>
+            <option value="1080p">1080p • 30 fps</option>
+            <option value="1080p60">1080p • 60 fps</option>
+            <option value="native">Native • 30 fps</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label">
+            <span>File Format</span>
+            <small>WebM works best offline in Chrome &amp; VLC</small>
+          </div>
+          <select id="optFormat" class="input-select">
+            <option value="webm">WebM (Recommended)</option>
+            <option value="mp4">MP4 (If supported)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label">
+            <span>Auto-download after stop</span>
+            <small>Still saved in Chrome offline storage too</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optAutoDownload" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="popupActions" class="popup-actions">
+        <button type="button" id="btnRecordScreen" class="btn btn-primary">
+          <span class="rec-dot"></span>
+          Choose Screen &amp; Record
+        </button>
+        <div class="secondary-actions">
+          <button type="button" id="btnRecordTab" class="btn btn-secondary btn-sm">
+            Quick Record Tab
+          </button>
+          <button type="button" id="btnOpenLibrary" class="btn btn-secondary btn-sm">
+            Saved Recordings (<span id="savedCount">0</span>)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent saved recordings -->
+    <section id="recentSection" class="card hidden">
+      <div class="section-head">
+        <h2>Recent Offline Videos</h2>
+        <button type="button" id="btnOpenLibraryLink" class="btn btn-ghost btn-xs">Open Library</button>
+      </div>
+      <div id="recList" class="rec-list"></div>
+    </section>
+
+    <!-- Storage bar -->
+    <div class="storage-bar-wrap">
+      <div class="storage-label">
+        <span id="storageText">Offline storage: 0 B used</span>
+        <span id="persistBadge"></span>
+      </div>
+      <div class="storage-bar">
+        <div id="storageBarFill" class="storage-bar-fill"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="lib/utils.js"></script>
+  <script src="lib/db.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
